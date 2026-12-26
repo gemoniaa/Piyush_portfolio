@@ -64,18 +64,19 @@
     };
     (async () => {
       let j = null;
-      for (const b of [C.branch, 'main', 'master'].filter(Boolean)) { try { j = await get(b); break; } catch (e) {} }
+      for (const b of [C.branch, 'main', 'master'].filter(Boolean)) { try { j = await get(b); break; } catch (e) { console.error(e); } }
       if (!j || !j.tree) throw new Error('no tree');
       const titles = {};
       try {
         const t = await (await fetch('assets/creative/titles.txt', { cache: 'no-cache' })).text();
         t.split('\n').forEach(l => { const i = l.indexOf('='); if (i > 0 && l.trim()[0] !== '#') titles[l.slice(0, i).trim()] = l.slice(i + 1).trim(); });
-      } catch (e) {}
+      } catch (e) { console.error(e); }
       const list = build(j.tree, titles);
-      try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), list })); } catch (e) {}
+      try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), list })); } catch (e) { console.error(e); }
       merge(list);
-    })().catch(() => {
-      try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c) merge(c.list); } catch (e) {}
+    })().catch(e => {
+      console.error(e);
+      try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c) merge(c.list); } catch (err) { console.error(err); }
     }).then(() => { clearTimeout(stop); done(); });
   });
 })();
