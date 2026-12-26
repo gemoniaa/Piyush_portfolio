@@ -48,7 +48,7 @@
   async function flush() {
     const keys = dirtyKeys();
     const pend = (PN.draft && PN.draft.pending) || {};
-    if (!keys.length && !Object.keys(pend).length) { try { await kv.del('draft'); } catch (e) {} PN.draft = null; return; }
+    if (!keys.length && !Object.keys(pend).length) { try { await kv.del('draft'); } catch (e) { console.error(e); } PN.draft = null; return; }
     const content = {};
     keys.forEach(k => { content[k] = clone(W[k]); });
     /* The "published" mark stays only while nothing has changed since publishing */
@@ -301,10 +301,10 @@
     const first = location.pathname.split('/')[1] || '';
     return m[1] + '/' + (first && !/\.html?$/i.test(first) ? first : m[1] + '.github.io');
   };
-  const getCfg = () => { try { return JSON.parse(localStorage.getItem(CFG) || store.get(CFG) || '{}'); } catch (e) { return {}; } };
+  const getCfg = () => { try { return JSON.parse(localStorage.getItem(CFG) || store.get(CFG) || '{}'); } catch (e) { console.error(e); return {}; } };
   const setCfg = (c, remember) => {
     const s = JSON.stringify(c);
-    try { if (remember) { localStorage.setItem(CFG, s); store.del(CFG); } else { localStorage.removeItem(CFG); store.set(CFG, s); } } catch (e) {}
+    try { if (remember) { localStorage.setItem(CFG, s); store.del(CFG); } else { localStorage.removeItem(CFG); store.set(CFG, s); } } catch (e) { console.error(e); }
   };
 
   const explain = (st, m) => ({
@@ -338,7 +338,7 @@
     try {
       const r = await fetch('https://api.github.com/repos/' + cfg.repo + '/contents/content.js?ref=' + encodeURIComponent(branch), { headers: { Authorization: base + cfg.token, Accept: 'application/vnd.github.raw+json' } });
       if (r.ok) { const t = await r.text(); const a = t.indexOf('{', t.indexOf('SITE_CONTENT')), z = t.lastIndexOf('}'); remote = (JSON.parse(t.slice(a, z + 1)).data) || {}; }
-    } catch (e) { remote = PN.published || {}; }
+    } catch (e) { console.error(e); remote = PN.published || {}; }
     await flush();
     const data = Object.assign({}, remote, clone((PN.draft && PN.draft.content) || {}));
 
@@ -439,7 +439,7 @@
         } }),
         h('button', { type: 'button', class: 'pn-btn', text: 'Discard unpublished changes', onclick: async () => {
           if (!confirm('Throw away everything you changed on this device that is not published?')) return;
-          try { await kv.del('draft'); await blobs.clear(); } catch (e) {}
+          try { await kv.del('draft'); await blobs.clear(); } catch (e) { console.error(e); }
           changed = false; location.reload();
         } }),
         h('button', { type: 'button', class: 'pn-btn', text: 'Lock private mode', onclick: () => { store.del('pn_admin'); location.reload(); } })));
