@@ -24,7 +24,7 @@ const size = f => {
         i += 2 + b.readUInt16BE(i + 2);
       }
     }
-  } catch (e) { /* size is optional */ }
+  } catch (e) { console.error(e); }
   return null;
 };
 
@@ -36,7 +36,7 @@ try {
     const i = l.indexOf('=');
     if (i > 0 && l.trim()[0] !== '#') titles[l.slice(0, i).trim()] = l.slice(i + 1).trim();
   });
-} catch (e) { /* titles are optional */ }
+} catch (e) { console.error(e); }
 const items = [];
 const walkCreative = (dir, rel) => {
   const ents = ls(dir), files = ents.filter(e => e.isFile()).map(e => e.name).sort(nat);

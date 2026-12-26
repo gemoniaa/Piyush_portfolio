@@ -28,7 +28,7 @@
     if (o && typeof o === 'object') { const r = {}; Object.keys(o).forEach(k => { r[k] = mapStr(o[k], fn); }); return r; }
     return o;
   };
-  const store = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} }, del: k => { try { sessionStorage.removeItem(k); } catch (e) {} } };
+  const store = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { console.error(e); return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { console.error(e); } }, del: k => { try { sessionStorage.removeItem(k); } catch (e) { console.error(e); } } };
   const unlocked = () => store.get('pn_admin') === '1';
 
   /* Small database in this browser: the unpublished draft and the files you picked */
@@ -137,8 +137,8 @@
   };
   const correct = async code => { const s = SALT + code, a = await sha(s); return a ? a === H_SHA : fall(s) === H_FALL; };
 
-  const lockInfo = () => { try { return JSON.parse(localStorage.getItem('pn_fail') || '{}'); } catch (e) { return {}; } };
-  const setLock = o => { try { localStorage.setItem('pn_fail', JSON.stringify(o)); } catch (e) {} };
+  const lockInfo = () => { try { return JSON.parse(localStorage.getItem('pn_fail') || '{}'); } catch (e) { console.error(e); return {}; } };
+  const setLock = o => { try { localStorage.setItem('pn_fail', JSON.stringify(o)); } catch (e) { console.error(e); } };
 
   let gateEl = null;
   function openGate() {
@@ -162,7 +162,8 @@
         if (inp.value.length < 4) return;
         const li = lockInfo();
         if (li.until && Date.now() < li.until) {
-          msg.textContent = 'Too many tries. Wait ' + Math.ceil((li.until - Date.now()) / 1000) + ' seconds.';
+          const escapeHtml = str => String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+          msg.textContent = 'Too many tries. Wait ' + escapeHtml(Math.ceil((li.until - Date.now()) / 1000)) + ' seconds.';
           inp.value = ''; return;
         }
         if (await correct(inp.value)) {
@@ -200,8 +201,8 @@
   }
 
   (async () => {
-    try { await start(); } catch (e) { /* the site must still load */ }
-    try { addButton(); } catch (e) {}
+    try { await start(); } catch (e) { console.error(e); }
+    try { addButton(); } catch (e) { console.error(e); }
     for (const src of next) await loadScript(src);
     if (unlocked()) {
       await loadAdmin();

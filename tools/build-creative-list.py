@@ -75,8 +75,8 @@ for dirpath, dirs, files in os.walk(SRC):
                 try:
                     with Image.open(path) as im:
                         it["w"], it["h"] = im.size
-                except Exception:
-                    pass
+                except Exception as e:
+                    sys.stderr.write(f"Error processing image {path}: {e}\n")
             if cat: it["cat"] = cat
             items.append(it)
 

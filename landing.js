@@ -250,7 +250,7 @@
   enter.addEventListener('click', e => {
     if (entering) return;
     e.preventDefault();
-    try { sessionStorage.setItem('pn_enter', '1'); } catch (x) {}
+    try { sessionStorage.setItem('pn_enter', '1'); } catch (x) { console.error(x); }
     if (rm || !lap.animate) { location.href = 'portfolio.html'; return; }
     entering = true;
     document.body.classList.add('go');
@@ -282,7 +282,7 @@
 
   /* Loader: a search bar opens, "Who is Piyush Nandi?" types in, a cursor clicks the button, a white sweep opens the page */
   let seen = false;
-  try { seen = !!sessionStorage.getItem('pn_seen'); } catch (e) { /* ignore */ }
+  try { seen = !!sessionStorage.getItem('pn_seen'); } catch (e) { console.error(e); }
   const K = seen ? .55 : 1;
 
   const loader = $('#load'), pill = $('#lpill'), txt = $('#ltxt'), go = $('#lgo'), ptr = $('#lcur'), sweep = $('#lsweep');
@@ -290,7 +290,7 @@
   const finish = () => {
     if (done) return;
     done = true;
-    try { sessionStorage.setItem('pn_seen', '1'); } catch (e) { /* ignore */ }
+    try { sessionStorage.setItem('pn_seen', '1'); } catch (e) { console.error(e); }
     loader.classList.add('done');
     document.body.classList.remove('lock');
     setTimeout(() => loader.remove(), 1300);
